@@ -49,53 +49,17 @@ YOUR RULES:
 }
 
 export function buildFirstMessage(project: Project, language: 'en' | 'ur' | 'roman' = 'en'): string {
-  const teamList = project.teamMembers
-    .map((m) => `${m.name} — ${m.role}`)
-    .join('\n  ')
-
   if (language === 'ur') {
-    return `ہیلو! **${project.title}** میں خوش آمدید 👋
-
-میں اس پروجیکٹ کا اے آئی اسسٹنٹ ہوں۔ میں آپ کا تعارف کرواتا ہوں:
-
-📌 **پروجیکٹ:** ${project.title}
-👥 **ٹیم ممبرز:**
-  ${teamList}
-🏫 **شعبہ:** ${project.category}
-
-${project.shortDescription}
-
-اس پروجیکٹ کے بارے میں **کچھ بھی** پوچھنے کے لیے بلا جھجھک سوال کریں۔ میں آپ کی مدد کے لیے تیار ہوں! 😊`
+    return `ہیلو! **${project.title}** میں خوش آمدید 👋`
   }
 
   if (language === 'roman') {
-    return `Hi! **${project.title}** mein khush aamdeed 👋
-
-Main is project ka AI assistant hoon. Main aap ka intro karwata hoon:
-
-📌 **Project:** ${project.title}
-👥 **Team Members:**
-  ${teamList}
-🏫 **Department:** ${project.category}
-
-${project.shortDescription}
-
-Is project ke baare mein **kuch bhi** poochne ke liye be-jhijhak apna sawaal likhein. Main aap ki help ke liye ready hoon! 😊`
+    return `Hi! **${project.title}** mein khush aamdeed 👋`
   }
 
-  return `Hi! Welcome to **${project.title}** 👋
-
-I'm the AI assistant for this project. Let me introduce you:
-
-📌 **Project:** ${project.title}
-👥 **Team Members:**
-  ${teamList}
-🏫 **Department:** ${project.category}
-
-${project.shortDescription}
-
-Feel free to ask me **ANYTHING** about this project — how it works, the technologies used, the problem it solves, or anything else you're curious about! I'm here to help. 😊`
+  return `Hi! Welcome to **${project.title}** 👋`
 }
+
 
 export async function callGeminiWithRotation(
   systemPrompt: string,

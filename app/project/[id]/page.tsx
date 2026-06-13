@@ -249,16 +249,17 @@ export default function ProjectChatPage() {
   return (
     <div className="flex flex-col h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
       {/* Top Navbar */}
-      <nav className="flex-shrink-0 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2 shadow-sm">
+      <nav className="flex-shrink-0 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2 shadow-sm">
         <Link
           href="/"
           id="home-btn"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-sm font-semibold text-slate-700 dark:text-slate-200 flex-shrink-0 ${isUrdu ? 'font-urdu' : ''}`}
+          className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-sm font-semibold text-slate-700 dark:text-slate-200 flex-shrink-0 ${isUrdu ? 'font-urdu' : ''}`}
         >
-          {isUrdu ? 'ہوم →' : '← Home'}
+          <span>{isUrdu ? '→' : '←'}</span>
+          <span className="hidden sm:inline ml-0.5">{isUrdu ? 'ہوم' : 'Home'}</span>
         </Link>
 
-        <h2 className={`font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate text-center flex-1 ${isUrdu ? 'font-urdu' : ''}`}>
+        <h2 className={`font-bold text-slate-900 dark:text-white text-xs sm:text-base truncate text-center flex-1 min-w-0 ${isUrdu ? 'font-urdu' : ''}`}>
           {project?.title}
         </h2>
 
@@ -283,13 +284,13 @@ export default function ProjectChatPage() {
               <button
                 key={l}
                 onClick={() => handleLangChange(l)}
-                className={`flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
+                className={`flex items-center gap-0.5 px-1.5 py-1 sm:px-2 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 ${
                   isActive
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 } ${l === 'ur' ? 'font-urdu' : ''}`}
               >
-                <span className="text-xs">{emoji}</span>
+                <span className="text-xs sm:text-sm">{emoji}</span>
                 <span className="hidden sm:inline">{label}</span>
               </button>
             )

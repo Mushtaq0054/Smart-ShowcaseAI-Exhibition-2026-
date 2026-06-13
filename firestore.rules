@@ -1,0 +1,35 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Projects: anyone can read, only server (via admin API) can write
+    match /projects/{projectId} {
+      allow read: if true;
+      allow write: if false; // Server-side only via Admin SDK equivalent
+    }
+    
+    // Settings: anyone can read event name/tagline, keys are server-only
+    match /settings/admin {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    match /settings/apiKeys {
+      allow read: if false; // Never expose keys to client
+      allow write: if false;
+    }
+    
+    // Votes: anyone can read results, write goes through API
+    match /votes/{voteId} {
+      allow read: if true;
+      allow write: if false;
+    }
+    
+    // Analytics: server-side only
+    match /analytics/{projectId}/{document=**} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}

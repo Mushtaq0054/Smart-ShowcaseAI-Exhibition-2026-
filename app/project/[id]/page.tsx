@@ -83,18 +83,6 @@ export default function ProjectChatPage() {
     loadProject()
   }, [projectId, router])
 
-  // Track visit
-  useEffect(() => {
-    if (!visitTracked && projectId) {
-      setVisitTracked(true)
-      fetch('/api/analytics/visit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectId }),
-      }).catch(() => {})
-    }
-  }, [projectId, visitTracked])
-
   // Scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -111,6 +99,16 @@ export default function ProjectChatPage() {
     async (text: string) => {
       const trimmed = text.trim()
       if (!trimmed || isTyping) return
+
+      // Track visit on the first sent message (start of chat)
+      if (!visitTracked && projectId) {
+        setVisitTracked(true)
+        fetch('/api/analytics/visit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projectId }),
+        }).catch(() => {})
+      }
 
       setShowSuggested(false)
       setInput('')
@@ -194,7 +192,7 @@ export default function ProjectChatPage() {
         inputRef.current?.focus()
       }
     },
-    [isTyping, messages, projectId, isUrdu, lang]
+    [isTyping, messages, projectId, isUrdu, lang, visitTracked]
   )
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {

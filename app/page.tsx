@@ -37,6 +37,19 @@ export default function Home() {
     }
   }, [])
 
+  // Track global website visitor once per session
+  useEffect(() => {
+    const hasVisited = sessionStorage.getItem('website_visited')
+    if (!hasVisited) {
+      sessionStorage.setItem('website_visited', 'true')
+      fetch('/api/analytics/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId: 'global' }),
+      }).catch(() => {})
+    }
+  }, [])
+
   // Load data
   useEffect(() => {
     async function load() {

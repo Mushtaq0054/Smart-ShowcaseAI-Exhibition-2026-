@@ -27,7 +27,8 @@ export default function AdminDashboard() {
     featuredProjectId: null,
     language: 'en',
     organizerName: '',
-    categories: []
+    categories: [],
+    websiteVisitorCount: 0
   })
   const [savingSettings, setSavingSettings] = useState(false)
   const router = useRouter()
@@ -163,10 +164,11 @@ export default function AdminDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
         {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
           {[
-            { label: 'Projects', value: projects.length, icon: '📋', color: 'blue' },
-            { label: 'Visitors', value: totalVisitors, icon: '👁', color: 'emerald' },
+            { label: 'Website Visitors', value: settings.websiteVisitorCount || 0, icon: '🌐', color: 'blue' },
+            { label: 'Project Chat Visitors', value: totalVisitors, icon: '💬', color: 'emerald' },
+            { label: 'Projects', value: projects.length, icon: '📋', color: 'indigo' },
             { label: 'Votes', value: totalVotes, icon: '🗳️', color: 'purple' },
             { label: 'Avg Rating', value: avgRating, icon: '⭐', color: 'amber' },
           ].map((s) => (

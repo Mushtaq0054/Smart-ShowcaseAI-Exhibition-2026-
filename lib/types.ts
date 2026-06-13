@@ -60,6 +60,7 @@ export interface AdminSettings {
   language: 'en' | 'ur'
   organizerName?: string
   categories?: CategoryItem[]
+  websiteVisitorCount?: number
 }
 
 export interface Vote {

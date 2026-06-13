@@ -81,6 +81,12 @@ export async function incrementVisitorCount(projectId: string): Promise<void> {
   })
 }
 
+export async function incrementGlobalVisitorCount(): Promise<void> {
+  await setDoc(doc(db, 'settings', 'admin'), {
+    websiteVisitorCount: increment(1),
+  }, { merge: true })
+}
+
 export async function saveRating(projectId: string, stars: number): Promise<void> {
   const snap = await getDoc(doc(db, 'projects', projectId))
   if (!snap.exists()) return

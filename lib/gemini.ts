@@ -105,7 +105,10 @@ export async function callGeminiWithRotation(
 
   const lastMessage = conversationHistory[conversationHistory.length - 1]
 
-  for (const keyDoc of keyDocs) {
+  // Sort keys by lastUsed ascending so that the least recently used active key is tried first (Round-Robin)
+  const sortedKeys = [...keyDocs].sort((a, b) => (a.lastUsed || 0) - (b.lastUsed || 0))
+
+  for (const keyDoc of sortedKeys) {
     // Skip invalid keys
     if (keyDoc.status === 'error') continue
 

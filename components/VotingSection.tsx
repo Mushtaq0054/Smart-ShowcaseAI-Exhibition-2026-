@@ -60,7 +60,13 @@ export default function VotingSection({ projects, lang, t, settings }: Props) {
         setHasVoted(true)
         localStorage.setItem('voted', selectedProject.id)
         setStep('success')
-        setMessage(isUrdu ? 'آپ پہلے ہی ووٹ دے چکے ہیں' : 'You have already voted')
+        if (lang === 'ur') {
+          setMessage('آپ پہلے ہی ووٹ دے چکے ہیں')
+        } else if (lang === 'roman') {
+          setMessage('Aap pehle hi vote de chuke hain')
+        } else {
+          setMessage('You have already voted')
+        }
         return
       }
 
@@ -74,7 +80,13 @@ export default function VotingSection({ projects, lang, t, settings }: Props) {
       setHasVoted(true)
       localStorage.setItem('voted', selectedProject.id)
       setStep('success')
-      setMessage(isUrdu ? 'شکریہ! آپ کا ووٹ کامیابی سے درج ہو گیا ہے۔' : 'Thank you! Your vote has been cast successfully.')
+      if (lang === 'ur') {
+        setMessage('شکریہ! آپ کا ووٹ کامیابی سے درج ہو گیا ہے۔')
+      } else if (lang === 'roman') {
+        setMessage('Shukriya! Aap ka vote kamyabi se register ho gaya hai.')
+      } else {
+        setMessage('Thank you! Your vote has been cast successfully.')
+      }
     } catch {
       setStep('error')
       setMessage('Network error. Please try again.')
@@ -86,7 +98,13 @@ export default function VotingSection({ projects, lang, t, settings }: Props) {
   const handleOpenModal = () => {
     if (hasVoted) {
       setStep('success')
-      setMessage(isUrdu ? 'آپ پہلے ہی ووٹ دے چکے ہیں' : 'You have already voted')
+      if (lang === 'ur') {
+        setMessage('آپ پہلے ہی ووٹ دے چکے ہیں')
+      } else if (lang === 'roman') {
+        setMessage('Aap pehle hi vote de chuke hain')
+      } else {
+        setMessage('You have already voted')
+      }
     } else if (status && !status.isOpen) {
       setStep('closed')
     } else {
@@ -272,26 +290,66 @@ export default function VotingSection({ projects, lang, t, settings }: Props) {
               )}
 
               {/* STEP: CLOSED */}
-              {step === 'closed' && (
-                <div className="text-center py-6 space-y-4">
-                  <div className="text-5xl">🔒</div>
-                  <h4 className={`text-lg font-bold text-white ${isUrdu ? 'font-urdu' : ''}`}>
-                    {isUrdu ? 'ووٹنگ فی الحال بند ہے' : 'Voting is Closed'}
-                  </h4>
-                  <p className={`text-xs text-slate-400 ${isUrdu ? 'font-urdu' : ''}`}>
-                    {isUrdu 
-                      ? 'ووٹنگ کا عمل فی الحال فعال نہیں ہے۔ منتظم کے اسے کھولنے کا انتظار کریں۔' 
-                      : 'The voting process is not active at this moment. Please wait for the admin to open it.'
-                    }
-                  </p>
-                  <button
-                    onClick={() => setIsOpen(false)}
-                    className={`w-full mt-4 py-3 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-white transition-colors ${isUrdu ? 'font-urdu' : ''}`}
-                  >
-                    {isUrdu ? 'بند کریں' : 'Close'}
-                  </button>
-                </div>
-              )}
+              {step === 'closed' && (() => {
+                const now = Date.now()
+                const start = status?.startTime
+                const end = status?.endTime
+                const override = status?.manualOverride
+
+                let isNotStartedYet = false
+                if (override === 'closed') {
+                  isNotStartedYet = false
+                } else if (start && now < start) {
+                  isNotStartedYet = true
+                } else if (!start && !override) {
+                  isNotStartedYet = true
+                }
+
+                let title = ''
+                let description = ''
+
+                if (isNotStartedYet) {
+                  if (lang === 'ur') {
+                    title = 'ووٹنگ ابھی شروع نہیں ہوئی'
+                    description = 'ابھی ووٹ کاسٹ کرنے کا وقت شروع نہیں ہوا۔ برائے مہربانی انتظار کریں۔'
+                  } else if (lang === 'roman') {
+                    title = 'Voting Start Nahi Hui'
+                    description = 'Abhi vote cast karne ka time start nahi hua. Baraye meherbani wait kijiyega.'
+                  } else {
+                    title = 'Voting Not Started'
+                    description = 'Voting has not started yet. Please wait.'
+                  }
+                } else {
+                  if (lang === 'ur') {
+                    title = 'ووٹنگ بند ہو چکی ہے'
+                    description = 'برائے مہربانی انتظار کریں، ووٹنگ سسٹم بند ہو چکا ہے۔'
+                  } else if (lang === 'roman') {
+                    title = 'Voting Close Hai'
+                    description = 'Baraye meherbani wait karein, vote casting system close hai.'
+                  } else {
+                    title = 'Voting Closed'
+                    description = 'Please wait, the voting system is closed.'
+                  }
+                }
+
+                return (
+                  <div className="text-center py-6 space-y-4">
+                    <div className="text-5xl">{isNotStartedYet ? '⏳' : '🔒'}</div>
+                    <h4 className={`text-lg font-bold text-white ${isUrdu ? 'font-urdu' : ''}`}>
+                      {title}
+                    </h4>
+                    <p className={`text-xs text-slate-400 ${isUrdu ? 'font-urdu' : ''}`}>
+                      {description}
+                    </p>
+                    <button
+                      onClick={() => setIsOpen(false)}
+                      className={`w-full mt-4 py-3 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-white transition-colors ${isUrdu ? 'font-urdu' : ''}`}
+                    >
+                      {isUrdu ? 'بند کریں' : 'Close'}
+                    </button>
+                  </div>
+                )
+              })()}
 
             </div>
           </div>

@@ -385,10 +385,33 @@ export default function AdminDashboard() {
                     { id: 'SE', label: 'SE', labelUr: 'SE', emoji: '💻' },
                     { id: 'AI', label: 'AI', labelUr: 'AI', emoji: '🤖' }
                   ]).map((cat) => (
-                    <div key={cat.id} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-750 border border-slate-250 dark:border-slate-650 rounded-lg text-sm text-slate-700 dark:text-slate-300">
+                    <div key={cat.id} className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-750 border border-slate-250 dark:border-slate-650 rounded-lg text-sm text-slate-700 dark:text-slate-300">
                       <span>{cat.emoji}</span>
                       <span className="font-semibold">{cat.id}:</span>
                       <span>{cat.label} ({cat.labelUr})</span>
+                      
+                      <button
+                        onClick={async () => {
+                          const currentCats = settings.categories && settings.categories.length > 0 ? settings.categories : [
+                            { id: 'CS', label: 'CS', labelUr: 'CS', emoji: '🖥️' },
+                            { id: 'SE', label: 'SE', labelUr: 'SE', emoji: '💻' },
+                            { id: 'AI', label: 'AI', labelUr: 'AI', emoji: '🤖' }
+                          ]
+                          const updatedCats = currentCats.map(c => 
+                            c.id === cat.id ? { ...c, hidden: !c.hidden } : c
+                          )
+                          await saveSettings({ ...settings, categories: updatedCats })
+                        }}
+                        className={`text-xs px-2 py-0.5 rounded font-semibold transition-colors ${
+                          cat.hidden 
+                            ? 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-300'
+                            : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200'
+                        }`}
+                        title={cat.hidden ? "Show Category Card" : "Hide Category Card"}
+                      >
+                        {cat.hidden ? '👁️‍🗨️ Hidden' : '👁️ Visible'}
+                      </button>
+
                       <button
                         onClick={async () => {
                           const currentCats = settings.categories && settings.categories.length > 0 ? settings.categories : [
@@ -409,6 +432,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
             </div>
+
             <div className="border-t border-slate-100 dark:border-slate-700 pt-6">
               <h3 className="font-bold text-slate-800 dark:text-white mb-4">Change Password</h3>
               <PasswordChangeForm />

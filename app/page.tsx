@@ -145,6 +145,7 @@ export default function Home() {
             lang={lang}
             t={t}
             categories={settings?.categories}
+            projects={projects}
           />
         </div>
 

@@ -46,6 +46,7 @@ export interface CategoryItem {
   label: string
   labelUr: string
   emoji: string
+  hidden?: boolean
 }
 
 export interface AdminSettings {

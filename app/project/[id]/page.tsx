@@ -247,9 +247,9 @@ export default function ProjectChatPage() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+    <div className="flex flex-col h-screen bg-transparent transition-colors duration-300">
       {/* Top Navbar */}
-      <nav className="flex-shrink-0 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2 shadow-sm">
+      <nav className="flex-shrink-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2 shadow-sm">
         <Link
           href="/"
           id="home-btn"
@@ -328,7 +328,7 @@ export default function ProjectChatPage() {
       )}
 
       {/* Input Area */}
-      <div className="flex-shrink-0 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 p-3 sm:p-4">
+      <div className="flex-shrink-0 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 p-3 sm:p-4">
         <div className="max-w-3xl mx-auto flex items-end gap-2">
           {/* Voice Input */}
           <VoiceInput

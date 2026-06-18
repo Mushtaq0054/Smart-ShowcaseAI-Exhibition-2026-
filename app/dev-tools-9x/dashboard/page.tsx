@@ -378,12 +378,12 @@ export default function AdminDashboard() {
             </div>
             <div className="border-t border-slate-100 dark:border-slate-700 pt-6">
               <h3 className="font-bold text-slate-800 dark:text-white mb-4">Manage Exhibition Categories</h3>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div className="flex flex-wrap gap-2">
                   {((settings.categories as CategoryItem[]) || [
-                    { id: 'CS', label: 'CS', labelUr: 'CS', emoji: '🖥️' },
-                    { id: 'SE', label: 'SE', labelUr: 'SE', emoji: '💻' },
-                    { id: 'AI', label: 'AI', labelUr: 'AI', emoji: '🤖' }
+                    { id: 'CS', label: 'Computer Science', labelUr: 'کمپیوٹر سائنس', emoji: '🖥️' },
+                    { id: 'SE', label: 'Software Engineering', labelUr: 'سافٹ ویئر انجینئرنگ', emoji: '💻' },
+                    { id: 'AI', label: 'Artificial Intelligence', labelUr: 'آرٹیفیشل انٹیلیجنس', emoji: '🤖' }
                   ]).map((cat) => (
                     <div key={cat.id} className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-750 border border-slate-250 dark:border-slate-650 rounded-lg text-sm text-slate-700 dark:text-slate-300">
                       <span>{cat.emoji}</span>
@@ -393,9 +393,9 @@ export default function AdminDashboard() {
                       <button
                         onClick={async () => {
                           const currentCats = settings.categories && settings.categories.length > 0 ? settings.categories : [
-                            { id: 'CS', label: 'CS', labelUr: 'CS', emoji: '🖥️' },
-                            { id: 'SE', label: 'SE', labelUr: 'SE', emoji: '💻' },
-                            { id: 'AI', label: 'AI', labelUr: 'AI', emoji: '🤖' }
+                            { id: 'CS', label: 'Computer Science', labelUr: 'کمپیوٹر سائنس', emoji: '🖥️' },
+                            { id: 'SE', label: 'Software Engineering', labelUr: 'سافٹ ویئر انجینئرنگ', emoji: '💻' },
+                            { id: 'AI', label: 'Artificial Intelligence', labelUr: 'آرٹیفیشل انٹیلیجنس', emoji: '🤖' }
                           ]
                           const updatedCats = currentCats.map(c => 
                             c.id === cat.id ? { ...c, hidden: !c.hidden } : c
@@ -415,9 +415,9 @@ export default function AdminDashboard() {
                       <button
                         onClick={async () => {
                           const currentCats = settings.categories && settings.categories.length > 0 ? settings.categories : [
-                            { id: 'CS', label: 'CS', labelUr: 'CS', emoji: '🖥️' },
-                            { id: 'SE', label: 'SE', labelUr: 'SE', emoji: '💻' },
-                            { id: 'AI', label: 'AI', labelUr: 'AI', emoji: '🤖' }
+                            { id: 'CS', label: 'Computer Science', labelUr: 'کمپیوٹر سائنس', emoji: '🖥️' },
+                            { id: 'SE', label: 'Software Engineering', labelUr: 'سافٹ ویئر انجینئرنگ', emoji: '💻' },
+                            { id: 'AI', label: 'Artificial Intelligence', labelUr: 'آرٹیفیشل انٹیلیجنس', emoji: '🤖' }
                           ]
                           const updatedCats = currentCats.filter(c => c.id !== cat.id)
                           await saveSettings({ ...settings, categories: updatedCats })
@@ -430,6 +430,58 @@ export default function AdminDashboard() {
                     </div>
                   ))}
                 </div>
+
+                {/* Form to Add New Category Card */}
+                <form 
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    const form = e.currentTarget
+                    const id = (form.elements.namedItem('catId') as HTMLInputElement).value.trim()
+                    const label = (form.elements.namedItem('catLabel') as HTMLInputElement).value.trim()
+                    const labelUr = (form.elements.namedItem('catLabelUr') as HTMLInputElement).value.trim()
+                    const emoji = (form.elements.namedItem('catEmoji') as HTMLInputElement).value.trim()
+                    if (!id || !label) {
+                      toast.error('ID and English Label are required!')
+                      return
+                    }
+                    const currentCats = settings.categories && settings.categories.length > 0 ? settings.categories : [
+                      { id: 'CS', label: 'Computer Science', labelUr: 'کمپیوٹر سائنس', emoji: '🖥️' },
+                      { id: 'SE', label: 'Software Engineering', labelUr: 'سافٹ ویئر انجینئرنگ', emoji: '💻' },
+                      { id: 'AI', label: 'Artificial Intelligence', labelUr: 'آرٹیفیشل انٹیلیجنس', emoji: '🤖' }
+                    ]
+                    if (currentCats.some(c => c.id.toLowerCase() === id.toLowerCase())) {
+                      toast.error('Category with this ID already exists!')
+                      return
+                    }
+                    const newCat = { id, label, labelUr: labelUr || label, emoji: emoji || '📁', hidden: false }
+                    await saveSettings({ ...settings, categories: [...currentCats, newCat] })
+                    form.reset()
+                  }}
+                  className="mt-4 p-4 bg-slate-50 dark:bg-slate-700/30 border border-slate-200 dark:border-slate-700 rounded-xl max-w-2xl space-y-4"
+                >
+                  <h4 className="text-sm font-bold text-slate-800 dark:text-slate-200">➕ Add New Category Card</h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">ID (e.g. CS)</label>
+                      <input name="catId" required placeholder="CS" className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-slate-600 rounded-lg bg-transparent text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">English Label</label>
+                      <input name="catLabel" required placeholder="Computer Science" className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-slate-600 rounded-lg bg-transparent text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">Urdu Label</label>
+                      <input name="catLabelUr" placeholder="کمپیوٹر سائنس" className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-slate-600 rounded-lg bg-transparent text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 font-urdu" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1">Emoji</label>
+                      <input name="catEmoji" placeholder="🖥️" className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-slate-600 rounded-lg bg-transparent text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                    </div>
+                  </div>
+                  <button type="submit" className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors">
+                    Add Category Card
+                  </button>
+                </form>
               </div>
             </div>
 

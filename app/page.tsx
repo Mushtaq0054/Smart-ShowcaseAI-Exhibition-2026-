@@ -18,7 +18,7 @@ export default function Home() {
   const [lang, setLang] = useState<Language>('en')
   const [dark, setDark] = useState(true)
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState<string>('All')
+  const [category, setCategory] = useState<string>('')
   const [error, setError] = useState('')
   const [selectedProjectForLangModal, setSelectedProjectForLangModal] = useState<string | null>(null)
 
@@ -73,6 +73,10 @@ export default function Home() {
   // Filter logic
   const applyFilters = useCallback(
     (q: string, cat: string) => {
+      if (!cat) {
+        setFiltered([])
+        return
+      }
       let result = projects
       if (cat !== 'All') {
         result = result.filter((p) => p.category === cat)
@@ -156,6 +160,26 @@ export default function Home() {
               <div key={i} className="skeleton rounded-2xl h-72" />
             ))}
           </div>
+        ) : !category ? (
+          <div className="text-center py-16 px-4 bg-white dark:bg-slate-800/20 dark:backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl mt-4 max-w-2xl mx-auto shadow-sm space-y-4">
+            <div className="text-5xl animate-bounce-slow" style={{ animationDuration: '4s' }}>🚀</div>
+            <h3 className={`text-xl font-bold text-slate-850 dark:text-slate-100 ${lang === 'ur' ? 'font-urdu' : ''}`}>
+              {lang === 'ur' 
+                ? 'پروجیکٹس کو دیکھنے کے لیے کوئی ایک کیٹیگری منتخب کریں' 
+                : lang === 'roman' 
+                ? 'Projects explore karne ke liye koi ek category select karein' 
+                : 'Select a category card above to explore student projects'
+              }
+            </h3>
+            <p className={`text-sm text-slate-500 dark:text-slate-400 ${lang === 'ur' ? 'font-urdu' : ''}`}>
+              {lang === 'ur'
+                ? 'اوپر دیے گئے 3D کارڈز میں سے کسی ایک پر کلک کریں اور طلباء کی تخلیقات دریافت کریں۔'
+                : lang === 'roman'
+                ? 'Upar diye gaye 3D cards mein se kisi ek par click karein aur students ki innovations check karein.'
+                : 'Click on any of the 3D category cards above to discover the innovations built by our talented students.'
+              }
+            </p>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
             <div className="text-6xl mb-4">🔍</div>
@@ -166,7 +190,7 @@ export default function Home() {
               }
             </p>
             <button
-              onClick={() => { setSearch(''); setCategory('All') }}
+              onClick={() => { setSearch(''); setCategory('') }}
               className="mt-4 px-6 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
             >
               {t.retry}

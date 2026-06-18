@@ -132,7 +132,13 @@ export default function CategoryFilter({
           return (
             <div
               key={cat.id}
-              onClick={() => onChange(cat.id)}
+              onClick={() => {
+                if (isSelected) {
+                  onChange('')
+                } else {
+                  onChange(cat.id)
+                }
+              }}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
               className={`relative overflow-hidden cursor-pointer rounded-2xl border p-5 md:p-6 transition-all duration-300 ease-out select-none ${

@@ -24,6 +24,7 @@ export interface Project {
   voteCount: number
   isFeatured: boolean
   order?: number
+  hidden?: boolean
 }
 
 export interface ApiKey {
@@ -62,6 +63,9 @@ export interface AdminSettings {
   organizerName?: string
   categories?: CategoryItem[]
   websiteVisitorCount?: number
+  hiddenCategoriesMessageEn?: string
+  hiddenCategoriesMessageUr?: string
+  hiddenCategoriesMessageRoman?: string
 }
 
 export interface Vote {

@@ -24,6 +24,15 @@ export default function Home() {
 
   const t = translations[lang]
 
+  const baseCategories = settings?.categories && settings.categories.length > 0 
+    ? settings.categories 
+    : [
+        { id: 'CS', label: 'Computer Science', labelUr: 'کمپیوٹر سائنس', emoji: '🖥️' },
+        { id: 'SE', label: 'Software Engineering', labelUr: 'سافٹ ویئر انجینئرنگ', emoji: '💻' },
+        { id: 'AI', label: 'Artificial Intelligence', labelUr: 'آرٹیفیشل انٹیلیجنس', emoji: '🤖' }
+      ]
+  const allCategoriesHidden = baseCategories.filter(c => !c.hidden).length === 0
+
   const handleCategoryChange = (cat: string) => {
     setCategory(cat)
     if (typeof window !== 'undefined') {
@@ -84,7 +93,15 @@ export default function Home() {
         setFiltered([])
         return
       }
-      let result = projects
+
+      const hiddenCategoryIds = settings?.categories?.filter(c => c.hidden).map(c => c.id.toLowerCase()) || []
+
+      let result = projects.filter(p => {
+        if (p.hidden) return false
+        if (hiddenCategoryIds.includes(p.category.toLowerCase())) return false
+        return true
+      })
+
       if (cat !== 'All') {
         result = result.filter((p) => p.category === cat)
       }
@@ -100,7 +117,7 @@ export default function Home() {
       }
       setFiltered(result)
     },
-    [projects]
+    [projects, settings]
   )
 
   useEffect(() => {
@@ -174,24 +191,26 @@ export default function Home() {
         )}
 
         {/* Search + Filters */}
-        <div className={`${category ? 'pt-4 pb-4' : 'pt-8 pb-4 space-y-4'}`}>
-          <SearchBar
-            value={search}
-            onChange={setSearch}
-            placeholder={t.searchPlaceholder}
-            lang={lang}
-          />
-          {!category && (
-            <CategoryFilter
-              selected={category}
-              onChange={handleCategoryChange}
+        {!allCategoriesHidden && (
+          <div className={`${category ? 'pt-4 pb-4' : 'pt-8 pb-4 space-y-4'}`}>
+            <SearchBar
+              value={search}
+              onChange={setSearch}
+              placeholder={t.searchPlaceholder}
               lang={lang}
-              t={t}
-              categories={settings?.categories}
-              projects={projects}
             />
-          )}
-        </div>
+            {!category && (
+              <CategoryFilter
+                selected={category}
+                onChange={handleCategoryChange}
+                lang={lang}
+                t={t}
+                categories={settings?.categories}
+                projects={projects}
+              />
+            )}
+          </div>
+        )}
 
         {/* Projects Grid */}
         {loading ? (
@@ -199,6 +218,21 @@ export default function Home() {
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className="skeleton rounded-2xl h-72" />
             ))}
+          </div>
+        ) : allCategoriesHidden ? (
+          <div className="text-center py-20 px-6 bg-white/80 dark:bg-slate-800/20 dark:backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl mt-4 max-w-2xl mx-auto shadow-sm space-y-4 animate-in fade-in duration-300">
+            <div className="text-5xl animate-pulse">🔒</div>
+            <h3 className={`text-xl font-bold text-slate-850 dark:text-slate-100 ${lang === 'ur' ? 'font-urdu' : ''}`}>
+              {lang === 'ur' ? 'نمائش کا پیغام' : lang === 'roman' ? 'Exhibition Notice' : 'Exhibition Notice'}
+            </h3>
+            <p className={`text-base text-slate-600 dark:text-slate-350 leading-relaxed whitespace-pre-line ${lang === 'ur' ? 'font-urdu' : ''}`}>
+              {lang === 'ur'
+                ? (settings?.hiddenCategoriesMessageUr || 'نمائش عارضی طور پر بند ہے یا فی الحال کوئی پروجیکٹ دستیاب نہیں ہے۔ براہ کرم بعد میں دوبارہ چیک کریں!')
+                : lang === 'roman'
+                ? (settings?.hiddenCategoriesMessageRoman || 'Exhibition temporary taur par closed hai ya koi project abhi visible nahi hai. Please baad mein check karein!')
+                : (settings?.hiddenCategoriesMessageEn || 'The exhibition is temporarily closed or no projects are currently visible. Please check back later!')
+              }
+            </p>
           </div>
         ) : !category ? (
           <div className="text-center py-16 px-4 bg-white dark:bg-slate-800/20 dark:backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl mt-4 max-w-2xl mx-auto shadow-sm space-y-4">

@@ -23,6 +23,14 @@ export default function CategoryFilter({
   const isUrdu = lang === 'ur'
   const isRoman = lang === 'roman'
 
+  // Filter out hidden projects and projects belonging to hidden categories
+  const hiddenCategoryIds = categories.filter(c => c.hidden).map(c => c.id.toLowerCase())
+  const activeProjects = projects.filter(p => {
+    if (p.hidden) return false
+    if (hiddenCategoryIds.includes(p.category.toLowerCase())) return false
+    return true
+  })
+
   // Standard fallback default categories
   const baseList = categories.length > 0 ? categories : [
     { id: 'CS', label: 'Computer Science', labelUr: 'کمپیوٹر سائنس', emoji: '🖥️' },
@@ -36,7 +44,10 @@ export default function CategoryFilter({
   ]
 
   // Filter out hidden categories
-  const visibleCategories = fullList.filter(cat => !cat.hidden)
+  const activeBaseCategories = baseList.filter(cat => !cat.hidden)
+  const visibleCategories = activeBaseCategories.length > 0
+    ? fullList.filter(cat => !cat.hidden)
+    : []
 
   // 3D Tilt handler
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
@@ -106,8 +117,8 @@ export default function CategoryFilter({
       <div className={`grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 ${isUrdu ? 'rtl' : 'ltr'}`}>
         {visibleCategories.map((cat) => {
           const count = cat.id === 'All'
-            ? projects.length
-            : projects.filter(p => p.category === cat.id).length
+            ? activeProjects.length
+            : activeProjects.filter(p => p.category === cat.id).length
 
           const isSelected = selected === cat.id
           const theme = getTheme(cat.id)

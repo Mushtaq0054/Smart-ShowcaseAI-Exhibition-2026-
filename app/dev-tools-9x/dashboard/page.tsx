@@ -16,6 +16,7 @@ export default function AdminDashboard() {
   const [showModal, setShowModal] = useState(false)
   const [editProject, setEditProject] = useState<Project | null>(null)
   const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [adminCategory, setAdminCategory] = useState<string>('')
   const [settings, setSettings] = useState<AdminSettings>({
     passwordHash: '',
     eventName: '',
@@ -129,6 +130,25 @@ export default function AdminDashboard() {
     finally { setSavingSettings(false) }
   }
 
+  async function toggleProjectVisibility(p: Project) {
+    const updatedHidden = !p.hidden
+    try {
+      const res = await fetch('/api/admin/projects', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: p.id, hidden: updatedHidden }),
+      })
+      if (res.ok) {
+        toast.success(updatedHidden ? 'Project hidden' : 'Project made visible')
+        loadProjects()
+      } else {
+        toast.error('Failed to update visibility')
+      }
+    } catch {
+      toast.error('Network error')
+    }
+  }
+
   async function logout() {
     document.cookie = 'admin_session=; Max-Age=0; path=/'
     router.push('/dev-tools-9x')
@@ -209,109 +229,214 @@ export default function AdminDashboard() {
                 + Add Project
               </button>
             </div>
-            {loading ? (
-              <div className="p-8 text-center text-slate-400">Loading...</div>
-            ) : projects.length === 0 ? (
-              <div className="p-8 text-center text-slate-400">No projects yet. Click "Add Project" to start.</div>
-            ) : (
-              <>
-                {/* Desktop View */}
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-slate-50 dark:bg-slate-900/40">
-                      <tr>
-                        {['', 'Title', 'Category', 'Visitors', 'Rating', 'Votes', 'Actions'].map((h) => (
-                          <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                      {projects.map((p, idx) => (
-                        <tr
-                          key={p.id}
-                          draggable
-                          onDragStart={(e) => handleDragStart(e, idx)}
-                          onDragOver={(e) => handleDragOver(e, idx)}
-                          onDragEnd={handleDragEnd}
-                          className={`hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors ${
-                            draggedIndex === idx ? 'opacity-40 bg-blue-50 dark:bg-blue-900/10' : ''
-                          }`}
-                        >
-                          <td className="px-4 py-3 text-slate-400 cursor-grab active:cursor-grabbing select-none text-base w-10" title="Drag to reorder">
-                            ☰
-                          </td>
-                          <td className="px-4 py-3 font-medium text-slate-900 dark:text-white max-w-xs truncate">{p.title}</td>
-                          <td className="px-4 py-3">
-                            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">{p.category}</span>
-                          </td>
-                          <td className="px-4 py-3 text-slate-500">{p.visitorCount}</td>
-                          <td className="px-4 py-3 text-slate-500">⭐ {p.averageRating || '—'}</td>
-                          <td className="px-4 py-3 text-slate-500">{p.voteCount}</td>
 
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              <button onClick={() => { setEditProject(p); setShowModal(true) }} className="text-blue-600 hover:underline text-xs font-medium">Edit</button>
-                              <button onClick={() => setDeleteId(p.id)} className="text-red-500 hover:underline text-xs font-medium">Delete</button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+            {/* Admin Category Pills Row */}
+            {(() => {
+              const adminCategoriesList = settings.categories && settings.categories.length > 0 
+                ? settings.categories 
+                : [
+                    { id: 'CS', label: 'Computer Science', labelUr: 'کمپیوٹر سائنس', emoji: '🖥️' },
+                    { id: 'SE', label: 'Software Engineering', labelUr: 'سافٹ ویئر انجینئرنگ', emoji: '💻' },
+                    { id: 'AI', label: 'Artificial Intelligence', labelUr: 'آرٹیفیشل انٹیلیجنس', emoji: '🤖' }
+                  ]
+              
+              const filteredAdminProjects = adminCategory 
+                ? projects.filter(p => p.category.toLowerCase() === adminCategory.toLowerCase())
+                : projects
 
-                {/* Mobile View */}
-                <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-700">
-                  {projects.map((p, idx) => (
-                    <div
-                      key={p.id}
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, idx)}
-                      onDragOver={(e) => handleDragOver(e, idx)}
-                      onDragEnd={handleDragEnd}
-                      className={`p-4 space-y-3 ${
-                        draggedIndex === idx ? 'opacity-40 bg-blue-50 dark:bg-blue-900/10' : ''
-                      }`}
-                    >
-                      <div className="flex justify-between items-start gap-2">
-                        <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-sm line-clamp-2">
-                          <span className="text-slate-400 cursor-grab active:cursor-grabbing select-none text-base" title="Drag to reorder">☰</span>
-                          <span>{p.title}</span>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 flex-shrink-0">
-                          {p.category}
-                        </span>
-                      </div>
-
-                      {/* Stats */}
-                      <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/30 p-2 rounded-lg">
-                        <span>👁 {p.visitorCount}</span>
-                        <span>⭐ {p.averageRating || '—'}</span>
-                        <span>🗳️ {p.voteCount}</span>
-                      </div>
-
-                      {/* Actions */}
-                      <div className="flex items-center justify-end pt-1">
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => { setEditProject(p); setShowModal(true) }}
-                            className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg text-xs font-medium hover:bg-blue-100"
+              return (
+                <>
+                  <div className="p-4 bg-slate-50 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-700 space-y-3">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                      Filter Projects & Manage Categories:
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => setAdminCategory('')}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+                          adminCategory === ''
+                            ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                            : 'bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750'
+                        }`}
+                      >
+                        📁 All Categories ({projects.length})
+                      </button>
+                      {adminCategoriesList.map((cat) => {
+                        const isSelected = adminCategory.toLowerCase() === cat.id.toLowerCase()
+                        const catProjectsCount = projects.filter(p => p.category.toLowerCase() === cat.id.toLowerCase()).length
+                        return (
+                          <div 
+                            key={cat.id}
+                            className={`flex items-center gap-1.5 pl-3.5 pr-2 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+                              isSelected
+                                ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                                : 'bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750'
+                            }`}
                           >
-                            Edit
-                          </button>
-                          <button
-                            onClick={() => setDeleteId(p.id)}
-                            className="px-3 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg text-xs font-medium hover:bg-red-100"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </div>
+                            <button 
+                              onClick={() => setAdminCategory(cat.id)}
+                              className="flex items-center gap-1 select-none outline-none"
+                            >
+                              <span>{cat.emoji}</span>
+                              <span>{cat.label} ({catProjectsCount})</span>
+                            </button>
+                            <span className="w-px h-3 bg-slate-350 dark:bg-slate-600 mx-0.5" />
+                            <button
+                              onClick={async (e) => {
+                                e.stopPropagation()
+                                const updatedCats = adminCategoriesList.map(c => 
+                                  c.id.toLowerCase() === cat.id.toLowerCase() ? { ...c, hidden: !c.hidden } : c
+                                )
+                                await saveSettings({ ...settings, categories: updatedCats })
+                              }}
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                                cat.hidden 
+                                  ? 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-300'
+                                  : 'bg-green-150 dark:bg-green-900/30 text-green-700 dark:text-green-400 hover:bg-green-200'
+                              }`}
+                              title={cat.hidden ? "Show entire Category" : "Hide entire Category"}
+                            >
+                              {cat.hidden ? '👁️‍🗨️ Hidden' : '👁️ Visible'}
+                            </button>
+                          </div>
+                        )
+                      })}
                     </div>
-                  ))}
-                </div>
-              </>
-            )}
+                  </div>
+
+                  {loading ? (
+                    <div className="p-8 text-center text-slate-400">Loading...</div>
+                  ) : filteredAdminProjects.length === 0 ? (
+                    <div className="p-8 text-center text-slate-450 dark:text-slate-400">
+                      No projects found under this view. Click "+ Add Project" to create one.
+                    </div>
+                  ) : (
+                    <>
+                      {/* Desktop View */}
+                      <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full text-sm">
+                          <thead className="bg-slate-50 dark:bg-slate-900/40">
+                            <tr>
+                              {['', 'Title', 'Category', 'Visibility', 'Visitors', 'Rating', 'Votes', 'Actions'].map((h) => (
+                                <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">{h}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                            {filteredAdminProjects.map((p, idx) => (
+                              <tr
+                                key={p.id}
+                                draggable={adminCategory === ''}
+                                onDragStart={(e) => { if (adminCategory !== '') return; handleDragStart(e, idx) }}
+                                onDragOver={(e) => { if (adminCategory !== '') return; handleDragOver(e, idx) }}
+                                onDragEnd={handleDragEnd}
+                                className={`hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors ${
+                                  draggedIndex === idx ? 'opacity-40 bg-blue-50 dark:bg-blue-900/10' : ''
+                                }`}
+                              >
+                                <td className="px-4 py-3 text-slate-400 cursor-grab active:cursor-grabbing select-none text-base w-10" title={adminCategory === '' ? "Drag to reorder" : "Clear filter to drag-reorder"}>
+                                  {adminCategory === '' ? '☰' : '•'}
+                                </td>
+                                <td className="px-4 py-3 font-medium text-slate-900 dark:text-white max-w-xs truncate">{p.title}</td>
+                                <td className="px-4 py-3">
+                                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">{p.category}</span>
+                                </td>
+                                <td className="px-4 py-3">
+                                  <button
+                                    onClick={() => toggleProjectVisibility(p)}
+                                    className={`px-2 py-0.5 rounded text-xs font-semibold transition-colors ${
+                                      p.hidden
+                                        ? 'bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-400 hover:bg-red-200'
+                                        : 'bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-400 hover:bg-green-200'
+                                    }`}
+                                    title="Toggle Visitor Visibility"
+                                  >
+                                    {p.hidden ? '👁️‍🗨️ Hidden' : '👁️ Visible'}
+                                  </button>
+                                </td>
+                                <td className="px-4 py-3 text-slate-500">{p.visitorCount}</td>
+                                <td className="px-4 py-3 text-slate-500">⭐ {p.averageRating || '—'}</td>
+                                <td className="px-4 py-3 text-slate-500">{p.voteCount}</td>
+
+                                <td className="px-4 py-3">
+                                  <div className="flex items-center gap-2">
+                                    <button onClick={() => { setEditProject(p); setShowModal(true) }} className="text-blue-600 hover:underline text-xs font-medium">Edit</button>
+                                    <button onClick={() => setDeleteId(p.id)} className="text-red-500 hover:underline text-xs font-medium">Delete</button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Mobile View */}
+                      <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-700">
+                        {filteredAdminProjects.map((p, idx) => (
+                          <div
+                            key={p.id}
+                            draggable={adminCategory === ''}
+                            onDragStart={(e) => { if (adminCategory !== '') return; handleDragStart(e, idx) }}
+                            onDragOver={(e) => { if (adminCategory !== '') return; handleDragOver(e, idx) }}
+                            onDragEnd={handleDragEnd}
+                            className={`p-4 space-y-3 ${
+                              draggedIndex === idx ? 'opacity-40 bg-blue-50 dark:bg-blue-900/10' : ''
+                            }`}
+                          >
+                            <div className="flex justify-between items-start gap-2">
+                              <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white text-sm line-clamp-2">
+                                <span className="text-slate-400 cursor-grab active:cursor-grabbing select-none text-base" title={adminCategory === '' ? "Drag to reorder" : "Clear filter to drag-reorder"}>
+                                  {adminCategory === '' ? '☰' : '•'}
+                                </span>
+                                <span>{p.title}</span>
+                              </div>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 flex-shrink-0">
+                                {p.category}
+                              </span>
+                            </div>
+
+                            {/* Stats */}
+                            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/30 p-2 rounded-lg">
+                              <span>👁 {p.visitorCount}</span>
+                              <span>⭐ {p.averageRating || '—'}</span>
+                              <span>🗳️ {p.voteCount}</span>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex items-center justify-between pt-1">
+                              <button
+                                onClick={() => toggleProjectVisibility(p)}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                                  p.hidden
+                                    ? 'bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-400 hover:bg-red-200'
+                                    : 'bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-400 hover:bg-green-200'
+                                }`}
+                              >
+                                {p.hidden ? '👁️‍🗨️ Hidden' : '👁️ Visible'}
+                              </button>
+                              <div className="flex items-center gap-3">
+                                <button
+                                  onClick={() => { setEditProject(p); setShowModal(true) }}
+                                  className="px-3 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-lg text-xs font-medium hover:bg-blue-100"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => setDeleteId(p.id)}
+                                  className="px-3 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-lg text-xs font-medium hover:bg-red-100"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
+              )
+            })()}
           </div>
         )}
 
@@ -482,6 +607,47 @@ export default function AdminDashboard() {
                     Add Category Card
                   </button>
                 </form>
+              </div>
+            </div>
+
+            {/* Custom notice messages if all categories are hidden */}
+            <div className="border-t border-slate-100 dark:border-slate-700 pt-6 space-y-4">
+              <h3 className="font-bold text-slate-800 dark:text-white">Multilingual Notice Message (Announcement if all projects/categories are hidden)</h3>
+              <p className="text-xs text-slate-500">
+                Configure custom notices here. If all exhibition categories are toggled to "Hidden", visitors will be shown these messages according to their selected language preference.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">English Message</label>
+                  <textarea
+                    value={settings.hiddenCategoriesMessageEn || ''}
+                    onChange={(e) => setSettings({ ...settings, hiddenCategoriesMessageEn: e.target.value })}
+                    rows={3}
+                    placeholder="e.g. The exhibition is temporarily closed or no projects are currently visible."
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-transparent text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Urdu Message (اردو پیغام)</label>
+                  <textarea
+                    value={settings.hiddenCategoriesMessageUr || ''}
+                    onChange={(e) => setSettings({ ...settings, hiddenCategoriesMessageUr: e.target.value })}
+                    rows={3}
+                    placeholder="مثال: نمائش عارضی طور پر بند ہے یا فی الحال کوئی پروجیکٹ دستیاب نہیں ہے۔"
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-transparent text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 font-urdu"
+                    dir="rtl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Roman Urdu Message</label>
+                  <textarea
+                    value={settings.hiddenCategoriesMessageRoman || ''}
+                    onChange={(e) => setSettings({ ...settings, hiddenCategoriesMessageRoman: e.target.value })}
+                    rows={3}
+                    placeholder="e.g. Exhibition temporary taur par closed hai ya koi project abhi visible nahi hai."
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-transparent text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
               </div>
             </div>
 

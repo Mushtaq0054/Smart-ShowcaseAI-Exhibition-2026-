@@ -15,7 +15,7 @@ interface Props {
 const EMPTY: Omit<Project, 'id' | 'createdAt' | 'visitorCount' | 'averageRating' | 'totalRatings' | 'voteCount' | 'isFeatured'> = {
   title: '', shortDescription: '', fullDescription: '', teamMembers: [{ name: '', role: '' }],
   category: 'SE', technologies: [], problemStatement: '', solution: '', features: '',
-  futurePlans: '', demoLink: '', imageUrl: '',
+  futurePlans: '', demoLink: '', imageUrl: '', hidden: false
 }
 
 export default function AdminProjectModal({ project, onClose, onSaved, categories = [], onSettingsUpdated }: Props) {
@@ -31,6 +31,7 @@ export default function AdminProjectModal({ project, onClose, onSaved, categorie
     teamMembers: project.teamMembers, category: project.category, technologies: project.technologies,
     problemStatement: project.problemStatement, solution: project.solution, features: project.features,
     futurePlans: project.futurePlans, demoLink: project.demoLink, imageUrl: project.imageUrl,
+    hidden: project.hidden || false
   } : { ...EMPTY, category: allCats[0]?.id || 'SE' })
 
   const [techInput, setTechInput] = useState(project ? project.technologies.join(', ') : '')
@@ -191,6 +192,19 @@ export default function AdminProjectModal({ project, onClose, onSaved, categorie
           <div>
             <label className={labelClass}>Demo Link (optional)</label>
             <input value={form.demoLink} onChange={(e) => setForm({ ...form, demoLink: e.target.value })} className={inputClass} placeholder="https://..." />
+          </div>
+
+          <div className="flex items-center gap-2 p-2 bg-slate-50 dark:bg-slate-900/40 rounded-lg border border-slate-100 dark:border-slate-700/60">
+            <input 
+              type="checkbox" 
+              id="project-hidden-checkbox"
+              checked={form.hidden} 
+              onChange={(e) => setForm({ ...form, hidden: e.target.checked })} 
+              className="w-4 h-4 text-blue-600 border-slate-300 dark:border-slate-650 rounded focus:ring-blue-500 bg-transparent cursor-pointer"
+            />
+            <label htmlFor="project-hidden-checkbox" className="text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+              Hide this project from visitors (پراجیکٹ چھپائیں)
+            </label>
           </div>
 
           {/* Team Members */}

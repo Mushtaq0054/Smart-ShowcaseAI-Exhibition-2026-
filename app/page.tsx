@@ -24,6 +24,13 @@ export default function Home() {
 
   const t = translations[lang]
 
+  const handleCategoryChange = (cat: string) => {
+    setCategory(cat)
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   // Load language/dark mode preferences
   useEffect(() => {
     const savedLang = (localStorage.getItem('lang') as Language) || 'en'
@@ -135,22 +142,55 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
 
 
+        {/* Sticky Back Bar (Visible only when category is selected) */}
+        {category && (
+          <div className="sticky top-[4.2rem] sm:top-[4rem] z-40 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-md py-3.5 border-b border-slate-200/60 dark:border-slate-800/60 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 flex items-center justify-between gap-4 mb-4 shadow-sm transition-all duration-300">
+            <button
+              onClick={() => handleCategoryChange('')}
+              className={`flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 active:scale-95 transition-all ${
+                lang === 'ur' ? 'font-urdu flex-row-reverse' : ''
+              }`}
+            >
+              <span>{lang === 'ur' ? '←' : '←'}</span>
+              <span>
+                {lang === 'ur' 
+                  ? 'کیٹیگریز پر واپس جائیں' 
+                  : lang === 'roman' 
+                  ? 'Categories par wapas' 
+                  : 'Back to Categories'}
+              </span>
+            </button>
+            <div className={`flex items-center gap-2 ${lang === 'ur' ? 'font-urdu flex-row-reverse' : ''}`}>
+              <span className="text-lg sm:text-xl">
+                {settings?.categories?.find(c => c.id === category)?.emoji || (category === 'All' ? '📋' : '📁')}
+              </span>
+              <span className="font-bold text-slate-800 dark:text-white text-sm sm:text-base">
+                {lang === 'ur' 
+                  ? (settings?.categories?.find(c => c.id === category)?.labelUr || (category === 'All' ? 'تمام پروجیکٹس' : category))
+                  : (settings?.categories?.find(c => c.id === category)?.label || (category === 'All' ? 'All Projects' : category))}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Search + Filters */}
-        <div className="pt-8 pb-4 space-y-4">
+        <div className={`${category ? 'pt-4 pb-4' : 'pt-8 pb-4 space-y-4'}`}>
           <SearchBar
             value={search}
             onChange={setSearch}
             placeholder={t.searchPlaceholder}
             lang={lang}
           />
-          <CategoryFilter
-            selected={category}
-            onChange={setCategory}
-            lang={lang}
-            t={t}
-            categories={settings?.categories}
-            projects={projects}
-          />
+          {!category && (
+            <CategoryFilter
+              selected={category}
+              onChange={handleCategoryChange}
+              lang={lang}
+              t={t}
+              categories={settings?.categories}
+              projects={projects}
+            />
+          )}
         </div>
 
         {/* Projects Grid */}
@@ -190,7 +230,7 @@ export default function Home() {
               }
             </p>
             <button
-              onClick={() => { setSearch(''); setCategory('') }}
+              onClick={() => { setSearch(''); handleCategoryChange('') }}
               className="mt-4 px-6 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl font-medium hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors"
             >
               {t.retry}

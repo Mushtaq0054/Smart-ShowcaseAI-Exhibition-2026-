@@ -709,7 +709,39 @@ export default function AdminDashboard() {
         {/* Tab: Analytics */}
         {tab === 'analytics' && (
           <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 p-6">
-            <h2 className="font-bold text-slate-900 dark:text-white text-lg mb-6">Project Analytics</h2>
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="font-bold text-slate-900 dark:text-white text-lg">Project Analytics</h2>
+              {projects.length > 0 && (
+                <button
+                  onClick={() => {
+                    const csvRows = [
+                      ["Project ID", "Title", "Category", "Visitors", "Votes", "Average Rating", "Total Ratings"],
+                      ...projects.map(p => [
+                        p.id,
+                        `"${p.title.replace(/"/g, '""')}"`,
+                        p.category,
+                        p.visitorCount,
+                        p.voteCount,
+                        p.averageRating,
+                        p.totalRatings
+                      ])
+                    ]
+                    const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
+                      + csvRows.map(e => e.join(",")).join("\n")
+                    const encodedUri = encodeURI(csvContent)
+                    const link = document.createElement("a")
+                    link.setAttribute("href", encodedUri)
+                    link.setAttribute("download", `Tech_Exhibition_2026_Analytics_${new Date().toISOString().slice(0, 10)}.csv`)
+                    document.body.appendChild(link)
+                    link.click()
+                    document.body.removeChild(link)
+                  }}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 flex items-center gap-1.5"
+                >
+                  📥 Export CSV Report
+                </button>
+              )}
+            </div>
             <div className="space-y-4">
               {[...projects].sort((a, b) => b.visitorCount - a.visitorCount).map((p) => (
                 <div key={p.id} className="flex items-center gap-4">

@@ -54,7 +54,7 @@ export default function Header({ lang, onLangChange, settings }: Props) {
                 label = 'اردو'
                 emoji = '🇵🇰'
               } else if (l === 'roman') {
-                label = 'Roman'
+                label = 'Roman Urdu'
                 emoji = '✍️'
               }
 
@@ -62,11 +62,10 @@ export default function Header({ lang, onLangChange, settings }: Props) {
                 <button
                   key={l}
                   onClick={() => onLangChange(l)}
-                  className={`flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[9px] sm:text-xs font-semibold transition-all duration-200 border ${
-                    isActive
+                  className={`flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[9px] sm:text-xs font-semibold transition-all duration-200 border ${isActive
                       ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-500/20'
                       : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white'
-                  } ${l === 'ur' ? 'font-urdu' : ''}`}
+                    } ${l === 'ur' ? 'font-urdu' : ''}`}
                 >
                   <span className="hidden sm:inline text-xs sm:text-sm">{emoji}</span>
                   <span className="inline">{label}</span>

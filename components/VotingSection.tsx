@@ -154,8 +154,9 @@ export default function VotingSection({ projects, lang, t, settings }: Props) {
       {/* Vote Selection Modal */}
       {isOpen && (
         <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          {step === 'success' && <ConfettiShower />}
           <div 
-            className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col"
+            className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col relative z-10"
             dir={isUrdu ? 'rtl' : 'ltr'}
           >
             {/* Modal Header */}
@@ -358,3 +359,90 @@ export default function VotingSection({ projects, lang, t, settings }: Props) {
     </>
   )
 }
+
+function ConfettiShower() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    canvas.width = window.innerWidth
+    canvas.height = window.innerHeight
+
+    interface Particle {
+      x: number
+      y: number
+      size: number
+      color: string
+      speedX: number
+      speedY: number
+      rotation: number
+      rotationSpeed: number
+    }
+
+    const colors = ['#f43f5e', '#3b82f6', '#10b981', '#eab308', '#a855f7', '#ff7849']
+    const particles: Particle[] = []
+
+    for (let i = 0; i < 150; i++) {
+      particles.push({
+        x: canvas.width / 2 + (Math.random() * 80 - 40),
+        y: canvas.height + Math.random() * 30,
+        size: 6 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedX: Math.random() * 14 - 7,
+        speedY: -12 - Math.random() * 18,
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: Math.random() * 0.2 - 0.1
+      })
+    }
+
+    let animationId: number
+    const gravity = 0.4
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+      particles.forEach((p) => {
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate(p.rotation)
+        ctx.fillStyle = p.color
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size)
+        ctx.restore()
+
+        p.x += p.speedX
+        p.y += p.speedY
+        p.speedY += gravity
+        p.rotation += p.rotationSpeed
+      })
+
+      animationId = requestAnimationFrame(draw)
+    }
+
+    draw()
+
+    const handleResize = () => {
+      if (canvasRef.current) {
+        canvasRef.current.width = window.innerWidth
+        canvasRef.current.height = window.innerHeight
+      }
+    }
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      cancelAnimationFrame(animationId)
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [])
+
+  return (
+    <canvas 
+      ref={canvasRef} 
+      className="fixed inset-0 pointer-events-none w-full h-full z-[105]" 
+    />
+  )
+}
+

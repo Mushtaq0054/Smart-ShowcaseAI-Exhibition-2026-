@@ -1,13 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Project, CategoryItem, AdminSettings } from '@/lib/types'
 import toast from 'react-hot-toast'
 import AdminProjectModal from '@/components/admin/ProjectModal'
 import KeysManager from '@/components/admin/KeysManager'
 
-type Tab = 'projects' | 'keys' | 'settings' | 'analytics'
+type Tab = 'projects' | 'keys' | 'settings' | 'analytics' | 'opening'
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>('projects')
@@ -196,6 +196,7 @@ export default function AdminDashboard() {
     { id: 'keys', label: 'API Keys', icon: '🔑' },
     { id: 'settings', label: 'Settings', icon: '⚙️' },
     { id: 'analytics', label: 'Analytics', icon: '📊' },
+    { id: 'opening', label: 'Grand Opening', icon: '🎉' },
   ]
 
   return (
@@ -734,6 +735,14 @@ export default function AdminDashboard() {
             </div>
           </div>
         )}
+
+        {/* Tab: Grand Opening */}
+        {tab === 'opening' && (
+          <GrandOpeningPanel 
+            loadProjects={loadProjects} 
+            loadSettings={loadSettings} 
+          />
+        )}
       </div>
 
       {/* Project Modal */}
@@ -795,6 +804,481 @@ function PasswordChangeForm() {
       <button onClick={handleChange} disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap">
         {saving ? '...' : 'Update'}
       </button>
+    </div>
+  )
+}
+
+interface GrandOpeningPanelProps {
+  loadProjects: () => void
+  loadSettings: () => void
+}
+
+function GrandOpeningPanel({ loadProjects, loadSettings }: GrandOpeningPanelProps) {
+  const [keySwitched, setKeySwitched] = useState(false)
+  const [glassOpen, setGlassOpen] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'countdown' | 'running' | 'completed'>('idle')
+  const [countdown, setCountdown] = useState(3)
+  const [typedText, setTypedText] = useState('')
+  const [activeTab, setActiveTab] = useState<'real' | 'practice'>('real')
+  const [triggerCount, setTriggerCount] = useState(0)
+
+  const textToType = "Welcome To Tech Exhibition 2026 Department of Computer Science & Information Technology"
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+
+  // Synthesize beep sound
+  const playBeep = (freq = 800, dur = 0.15) => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext
+      if (!AudioContext) return
+      const ctx = new AudioContext()
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(freq, ctx.currentTime)
+      gain.gain.setValueAtTime(0.1, ctx.currentTime)
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start()
+      osc.stop(ctx.currentTime + dur)
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  // Synthesize clapping sound (dense crowd clapping)
+  const playClapping = (duration = 10) => {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext
+      if (!AudioContext) return
+      const ctx = new AudioContext()
+      const now = ctx.currentTime
+      const end = now + duration
+
+      const playSingleClap = (time: number, volume: number) => {
+        const bufferSize = ctx.sampleRate * 0.1
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
+        const data = buffer.getChannelData(0)
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1
+        }
+
+        const noise = ctx.createBufferSource()
+        noise.buffer = buffer
+
+        const filter = ctx.createBiquadFilter()
+        filter.type = 'bandpass'
+        filter.frequency.setValueAtTime(1000 + Math.random() * 600 - 300, time)
+        filter.Q.setValueAtTime(4.0, time)
+
+        const gain = ctx.createGain()
+        gain.gain.setValueAtTime(0, time)
+        gain.gain.linearRampToValueAtTime(volume, time + 0.005)
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.08)
+
+        noise.connect(filter)
+        filter.connect(gain)
+        gain.connect(ctx.destination)
+
+        noise.start(time)
+        noise.stop(time + 0.09)
+      }
+
+      let timeCursor = now
+      while (timeCursor < end) {
+        const clappersCount = 15
+        for (let i = 0; i < clappersCount; i++) {
+          const offset = Math.random() * 0.35
+          const clapTime = timeCursor + offset
+          if (clapTime < end) {
+            const vol = 0.08 + Math.random() * 0.12
+            playSingleClap(clapTime, vol)
+          }
+        }
+        timeCursor += 0.25
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  // Countdown handler
+  useEffect(() => {
+    if (status !== 'countdown') return
+    if (countdown > 0) {
+      const timer = setTimeout(() => {
+        playBeep(800, 0.1)
+        setCountdown(countdown - 1)
+      }, 1000)
+      return () => clearTimeout(timer)
+    } else {
+      playBeep(1200, 0.5) // final long high beep
+      startCeremony()
+    }
+  }, [status, countdown])
+
+  // Flower Petals canvas animation loop
+  useEffect(() => {
+    if (status !== 'running' && status !== 'completed') return
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    let animationId: number
+    canvas.width = canvas.parentElement?.clientWidth || window.innerWidth
+    canvas.height = canvas.parentElement?.clientHeight || window.innerHeight
+
+    // Petal interface
+    interface Petal {
+      x: number
+      y: number
+      size: number
+      speedY: number
+      speedX: number
+      rotation: number
+      rotationSpeed: number
+      color: string
+      opacity: number
+    }
+
+    const petalColors = [
+      'rgba(255, 182, 193, opacity)', // light pink
+      'rgba(255, 105, 180, opacity)', // hot pink
+      'rgba(255, 192, 203, opacity)', // pink
+      'rgba(250, 128, 114, opacity)', // salmon
+      'rgba(255, 215, 0, opacity)',   // gold
+      'rgba(255, 239, 150, opacity)'  // yellow
+    ]
+
+    const petals: Petal[] = []
+    const maxPetals = 80
+
+    for (let i = 0; i < maxPetals; i++) {
+      petals.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        size: 6 + Math.random() * 12,
+        speedY: 1 + Math.random() * 2,
+        speedX: Math.random() * 1.5 - 0.75,
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: Math.random() * 0.03 - 0.015,
+        color: petalColors[Math.floor(Math.random() * petalColors.length)],
+        opacity: 0.6 + Math.random() * 0.4
+      })
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+      petals.forEach((p) => {
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate(p.rotation)
+
+        // Draw flower petal
+        ctx.beginPath()
+        ctx.ellipse(0, 0, p.size, p.size * 0.6, 0, 0, Math.PI * 2)
+        ctx.fillStyle = p.color.replace('opacity', p.opacity.toFixed(2))
+        ctx.fill()
+
+        ctx.restore()
+
+        // Update positions
+        p.y += p.speedY
+        p.x += p.speedX
+        p.rotation += p.rotationSpeed
+
+        if (p.y > canvas.height) {
+          p.y = -20
+          p.x = Math.random() * canvas.width
+        }
+      })
+
+      animationId = requestAnimationFrame(draw)
+    }
+
+    draw()
+    return () => cancelAnimationFrame(animationId)
+  }, [status, triggerCount])
+
+  // Trigger ceremony
+  const startCeremony = async () => {
+    setStatus('running')
+    setTypedText('')
+
+    // 1. Call API to make visible or practice hide/visible
+    try {
+      await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ grandOpening: true })
+      })
+      loadSettings()
+      loadProjects()
+    } catch (err) {
+      console.error(err)
+    }
+
+    // 2. Speech synthesis setup
+    const utterance = new SpeechSynthesisUtterance(textToType)
+    utterance.rate = 0.85 // Clear, slow pronunciation
+    
+    // Attempt to select a clear English voice
+    const voices = window.speechSynthesis.getVoices()
+    const englishVoice = voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en'))
+    if (englishVoice) {
+      utterance.voice = englishVoice
+    }
+
+    utterance.onend = () => {
+      // 3. Play clapping for 10 seconds when speech finishes
+      playClapping(10)
+      setStatus('completed')
+    }
+
+    window.speechSynthesis.speak(utterance)
+
+    // 4. Typewriter effect sync
+    let idx = 0
+    const interval = setInterval(() => {
+      if (idx < textToType.length) {
+        setTypedText(prev => prev + textToType.charAt(idx))
+        idx++
+      } else {
+        clearInterval(interval)
+      }
+    }, 75)
+  }
+
+  // Handle Practice Mode Hiding
+  const handlePracticeHideAll = async () => {
+    const confirm = window.confirm("This will hide all projects and categories in the database so you can test the grand opening again. Continue?")
+    if (!confirm) return
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ practiceHideAll: true })
+      })
+      if (res.ok) {
+        toast.success("Practice mode initialized! All projects and categories hidden.")
+        loadSettings()
+        loadProjects()
+      } else {
+        toast.error("Failed to initialize practice mode")
+      }
+    } catch {
+      toast.error("Network error")
+    }
+  }
+
+  // Reset Console
+  const resetConsole = () => {
+    window.speechSynthesis.cancel()
+    setKeySwitched(false)
+    setGlassOpen(false)
+    setCountdown(3)
+    setTypedText('')
+    setStatus('idle')
+    setTriggerCount(prev => prev + 1)
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Tab Select for Real vs Practice */}
+      <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg max-w-sm">
+        <button
+          onClick={() => setActiveTab('real')}
+          className={`flex-1 px-3 py-1.5 rounded text-xs font-bold transition-all ${
+            activeTab === 'real'
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-850'
+          }`}
+        >
+          🚀 Live Grand Opening
+        </button>
+        <button
+          onClick={() => setActiveTab('practice')}
+          className={`flex-1 px-3 py-1.5 rounded text-xs font-bold transition-all ${
+            activeTab === 'practice'
+              ? 'bg-amber-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-850'
+          }`}
+        >
+          🛠️ Testing & Practice
+        </button>
+      </div>
+
+      {activeTab === 'practice' && (
+        <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60 rounded-xl space-y-3">
+          <h4 className="text-sm font-bold text-amber-800 dark:text-amber-400">Exhibition Practice Mode (ٹیسٹنگ موڈ)</h4>
+          <p className="text-xs text-amber-700 dark:text-amber-300">
+            Click the button below to automatically toggle all exhibition categories and projects to "Hidden". This sets up the platform for the Vice Chancellor sir to practice opening the exhibition.
+          </p>
+          <button
+            onClick={handlePracticeHideAll}
+            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition-colors"
+          >
+            Hide All Projects & Categories (سب کچھ چھپائیں)
+          </button>
+        </div>
+      )}
+
+      {/* Control Deck console */}
+      <div className="relative border border-slate-200 dark:border-slate-700/60 bg-gradient-to-br from-slate-950 to-slate-900 rounded-2xl p-6 shadow-2xl min-h-[450px] flex flex-col justify-between overflow-hidden">
+        
+        {/* Status indicators */}
+        <div className="flex justify-between items-center z-10">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+            <span className="text-[10px] text-red-500 font-mono tracking-widest uppercase">Launch Status: {status.toUpperCase()}</span>
+          </div>
+          <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400">
+            <span>KEY: {keySwitched ? 'ENABLED' : 'LOCKED'}</span>
+            <span>|</span>
+            <span>COVER: {glassOpen ? 'OPENED' : 'SECURED'}</span>
+          </div>
+        </div>
+
+        {/* Ceremony Display Screen */}
+        {(status === 'running' || status === 'completed') && (
+          <div className="absolute inset-0 bg-slate-950/95 z-20 flex flex-col items-center justify-center p-6 text-center select-none animate-fade-in">
+            {/* Raining flowers canvas */}
+            <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none w-full h-full" />
+            
+            <div className="max-w-2xl space-y-8 z-30 px-4">
+              <span className="inline-block text-[10px] font-bold text-green-450 tracking-widest uppercase bg-green-500/10 px-4 py-1.5 rounded-full border border-green-500/30 shadow-[0_0_15px_rgba(34,197,94,0.2)]">
+                ✨ Exhibition Activated ✨
+              </span>
+              <h1 className="text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300 tracking-wide font-sans leading-relaxed drop-shadow-md">
+                {typedText}
+              </h1>
+
+              {status === 'completed' && (
+                <div className="pt-8 space-y-4">
+                  <p className="text-xs text-green-400 font-mono">🎉 All projects & categories are now live! Clapping sound playing... 🎉</p>
+                  <button
+                    onClick={resetConsole}
+                    className="px-6 py-2.5 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95"
+                  >
+                    🔄 Restart Ceremony (دوبارہ شروع کریں)
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Console Middle Interactive Deck */}
+        {status === 'idle' && (
+          <div className="my-10 flex flex-col md:flex-row items-center justify-around gap-8 z-10">
+            
+            {/* Step 1: Turn Key Switch */}
+            <div className="flex flex-col items-center space-y-3">
+              <span className="text-xs text-slate-400 font-mono">STEP 1: SWITCH KEY</span>
+              <button
+                onClick={() => {
+                  setKeySwitched(!keySwitched)
+                  playBeep(keySwitched ? 400 : 900, 0.1)
+                  if (keySwitched) setGlassOpen(false)
+                }}
+                className={`w-16 h-16 rounded-full border-2 flex items-center justify-center transition-all ${
+                  keySwitched
+                    ? 'bg-blue-950/80 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)] text-blue-400'
+                    : 'bg-slate-900 border-slate-700 hover:border-slate-500 text-slate-500'
+                }`}
+              >
+                <span className={`text-2xl transition-transform duration-300 ${keySwitched ? 'rotate-90' : 'rotate-0'}`}>🔑</span>
+              </button>
+              <span className="text-[10px] text-slate-500 font-mono">{keySwitched ? 'KEY SYSTEM ACTIVE' : 'KEY SYSTEM LOCKED'}</span>
+            </div>
+
+            {/* Step 2: Open Glass Cover */}
+            <div className="flex flex-col items-center space-y-3">
+              <span className="text-xs text-slate-400 font-mono">STEP 2: OPEN HATCH</span>
+              <button
+                disabled={!keySwitched}
+                onClick={() => {
+                  setGlassOpen(!glassOpen)
+                  playBeep(glassOpen ? 500 : 700, 0.15)
+                }}
+                className={`w-16 h-16 rounded-full border-2 flex items-center justify-center transition-all ${
+                  !keySwitched
+                    ? 'bg-slate-950 border-slate-800 opacity-40 text-slate-700 cursor-not-allowed'
+                    : glassOpen
+                      ? 'bg-emerald-950/80 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.5)] text-emerald-400'
+                      : 'bg-slate-900 border-slate-700 hover:border-slate-500 text-slate-400'
+                }`}
+              >
+                <span className="text-2xl">{glassOpen ? '🔓' : '🔒'}</span>
+              </button>
+              <span className="text-[10px] text-slate-500 font-mono">{glassOpen ? 'HATCH SECURED OPEN' : 'HATCH LOCKED'}</span>
+            </div>
+
+            {/* Step 3: Press Big Red Launcher */}
+            <div className="flex flex-col items-center space-y-3">
+              <span className="text-xs text-slate-400 font-mono">STEP 3: LAUNCH</span>
+              
+              <div className="relative">
+                {/* Physical-looking 3D Red Button */}
+                <button
+                  disabled={!keySwitched || !glassOpen}
+                  onClick={() => {
+                    setStatus('countdown')
+                    setCountdown(3)
+                    playBeep(900, 0.1)
+                  }}
+                  className={`w-24 h-24 rounded-full font-extrabold text-sm uppercase tracking-wider transition-all select-none border-4 shadow-xl ${
+                    !keySwitched || !glassOpen
+                      ? 'bg-red-950/20 border-red-950/40 text-red-950/40 cursor-not-allowed'
+                      : 'bg-red-600 border-red-800 active:bg-red-700 active:border-red-900 text-white shadow-[0_10px_20px_rgba(239,68,68,0.4)] active:translate-y-1 active:shadow-[0_4px_10px_rgba(239,68,68,0.2)] animate-pulse'
+                  }`}
+                >
+                  Launch
+                </button>
+
+                {/* Simulated Glass Cover Overlay */}
+                {!glassOpen && (
+                  <div 
+                    onClick={() => {
+                      if (keySwitched) {
+                        setGlassOpen(true)
+                        playBeep(700, 0.15)
+                      } else {
+                        playBeep(300, 0.3)
+                      }
+                    }}
+                    className={`absolute inset-0 -m-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-[3px] shadow-inner transition-transform duration-300 flex items-center justify-center text-[10px] font-bold text-white/40 tracking-wider select-none ${
+                      keySwitched ? 'cursor-pointer hover:bg-white/20' : 'cursor-not-allowed'
+                    }`}
+                  >
+                    GLASS
+                  </div>
+                )}
+              </div>
+              <span className="text-[10px] text-slate-500 font-mono">PRESS TO LAUNCH</span>
+            </div>
+
+          </div>
+        )}
+
+        {/* Countdown display */}
+        {status === 'countdown' && (
+          <div className="my-10 flex flex-col items-center justify-center z-10 animate-pulse">
+            <span className="text-slate-400 text-sm font-mono tracking-widest uppercase">System Initialization Countdown</span>
+            <span className="text-7xl font-mono font-black text-red-500">{countdown}</span>
+            <span className="text-xs text-slate-500 font-mono mt-2">PREPARING TO BROADCAST LAUNCH DATA</span>
+          </div>
+        )}
+
+        {/* Footer help notice */}
+        <div className="border-t border-slate-800 pt-3 flex justify-between text-[9px] text-slate-500 font-mono z-10">
+          <span>CONSOLE: v2.6.0-OFFLINE_AUDIO</span>
+          <span>TECH EXHIBITION 2026</span>
+        </div>
+
+      </div>
     </div>
   )
 }

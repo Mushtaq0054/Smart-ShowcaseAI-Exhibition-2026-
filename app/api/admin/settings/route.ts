@@ -37,6 +37,30 @@ export async function PUT(request: NextRequest) {
   try {
     const body = await request.json()
 
+    // Handle Grand Opening Activation
+    if (body.grandOpening) {
+      const settings = await getAdminSettings()
+      if (settings?.categories) {
+        const updatedCats = settings.categories.map(c => ({ ...c, hidden: false }))
+        await updateAdminSettings({ ...settings, categories: updatedCats })
+      }
+      const projects = await getAllProjects()
+      await Promise.all(projects.map(p => updateProject(p.id, { hidden: false })))
+      return NextResponse.json({ success: true, message: 'Grand Opening Activated! All categories and projects are now visible.' })
+    }
+
+    // Handle Grand Opening Practice Hide All
+    if (body.practiceHideAll) {
+      const settings = await getAdminSettings()
+      if (settings?.categories) {
+        const updatedCats = settings.categories.map(c => ({ ...c, hidden: true }))
+        await updateAdminSettings({ ...settings, categories: updatedCats })
+      }
+      const projects = await getAllProjects()
+      await Promise.all(projects.map(p => updateProject(p.id, { hidden: true })))
+      return NextResponse.json({ success: true, message: 'All categories and projects have been hidden for testing!' })
+    }
+
     // Handle statistics reset requests
     if (body.resetType) {
       if (body.resetType === 'visitors') {

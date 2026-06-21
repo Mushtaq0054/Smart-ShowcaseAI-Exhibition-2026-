@@ -301,7 +301,7 @@ export default function ProjectChatPage() {
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1 scrollbar-thin">
         {messages.map((msg, i) => (
-          <ChatMessageBubble key={i} message={msg} isUrdu={isUrdu} />
+          <ChatMessageBubble key={i} message={msg} lang={lang} />
         ))}
         {isPendingResponse && <TypingIndicator isUrdu={isUrdu} text={t.thinking} />}
 

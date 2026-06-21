@@ -222,10 +222,10 @@ export default function Home() {
         ) : allCategoriesHidden ? (
           <div className="text-center py-20 px-6 bg-white/80 dark:bg-slate-800/20 dark:backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-3xl mt-4 max-w-2xl mx-auto shadow-sm space-y-4 animate-in fade-in duration-300">
             <div className="text-5xl animate-pulse">🔒</div>
-            <h3 className={`text-xl font-bold text-slate-900 dark:text-white ${lang === 'ur' ? 'font-urdu' : ''}`}>
+            <h3 className={`text-xl font-bold text-slate-850 dark:text-slate-100 ${lang === 'ur' ? 'font-urdu' : ''}`}>
               {lang === 'ur' ? 'نمائش کا پیغام' : lang === 'roman' ? 'Exhibition Notice' : 'Exhibition Notice'}
             </h3>
-            <p className={`text-base text-slate-800 dark:text-white leading-relaxed whitespace-pre-line ${lang === 'ur' ? 'font-urdu' : ''}`}>
+            <p className={`text-base text-slate-600 dark:text-slate-350 leading-relaxed whitespace-pre-line ${lang === 'ur' ? 'font-urdu' : ''}`}>
               {lang === 'ur'
                 ? (settings?.hiddenCategoriesMessageUr || 'نمائش عارضی طور پر بند ہے یا فی الحال کوئی پروجیکٹ دستیاب نہیں ہے۔ براہ کرم بعد میں دوبارہ چیک کریں!')
                 : lang === 'roman'

@@ -16,8 +16,8 @@ export default function Header({ lang, onLangChange, settings }: Props) {
   return (
     <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[4rem] py-1.5 md:py-0 gap-2">
-          <div className={`flex flex-col ${isUrdu ? 'items-end font-urdu' : 'items-start'} max-w-[60%] sm:max-w-full`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2.5 sm:py-0 min-h-[4rem] gap-2">
+          <div className={`flex flex-col ${isUrdu ? 'items-end font-urdu' : 'items-start'} w-full sm:w-auto`}>
             <h1 className="font-bold text-slate-900 dark:text-white text-base sm:text-xl md:text-2xl leading-tight flex items-center gap-1.5 truncate">
               <span className="text-xl sm:text-2xl">🎓</span>
               <span className="truncate">{settings?.eventName || 'Tech Project Exhibition 2026'}</span>
@@ -42,7 +42,7 @@ export default function Header({ lang, onLangChange, settings }: Props) {
           )}
 
           {/* Controls / Separate Language Selection Buttons */}
-          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 justify-end w-full sm:w-auto flex-shrink-0 mt-1 sm:mt-0">
             {(['en', 'ur', 'roman'] as Language[]).map((l) => {
               const isActive = lang === l
               let label = ''

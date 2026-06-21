@@ -917,6 +917,22 @@ function GrandOpeningPanel({ loadProjects, loadSettings }: GrandOpeningPanelProp
     }
   }, [status, countdown])
 
+  // Declarative Typewriter Effect to prevent concurrent loop/double-render corruption
+  useEffect(() => {
+    if (status !== 'running') {
+      if (status === 'idle') setTypedText('')
+      return
+    }
+
+    if (typedText.length < textToType.length) {
+      const nextChar = textToType.charAt(typedText.length)
+      const timer = setTimeout(() => {
+        setTypedText(prev => prev + nextChar)
+      }, 75)
+      return () => clearTimeout(timer)
+    }
+  }, [status, typedText])
+
   // Flower Petals canvas animation loop
   useEffect(() => {
     if (status !== 'running' && status !== 'completed') return
@@ -1038,17 +1054,6 @@ function GrandOpeningPanel({ loadProjects, loadSettings }: GrandOpeningPanelProp
     }
 
     window.speechSynthesis.speak(utterance)
-
-    // 4. Typewriter effect sync
-    let idx = 0
-    const interval = setInterval(() => {
-      if (idx < textToType.length) {
-        setTypedText(prev => prev + textToType.charAt(idx))
-        idx++
-      } else {
-        clearInterval(interval)
-      }
-    }, 75)
   }
 
   // Handle Practice Mode Hiding

@@ -20,7 +20,7 @@ export default function Header({ lang, onLangChange, settings }: Props) {
           <div className={`flex flex-col ${isUrdu ? 'items-end font-urdu' : 'items-start'} max-w-[60%] sm:max-w-full`}>
             <h1 className="font-bold text-slate-900 dark:text-white text-base sm:text-xl md:text-2xl leading-tight flex items-center gap-1.5 truncate">
               <span className="text-xl sm:text-2xl">🎓</span>
-              <span className="truncate">{settings?.eventName || 'Tech Exhibition 2026'}</span>
+              <span className="truncate">{settings?.eventName || 'Tech Project Exhibition 2026'}</span>
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
               {settings?.eventTagline || 'Where Innovation Meets Opportunity'}

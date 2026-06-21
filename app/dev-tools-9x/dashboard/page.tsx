@@ -149,6 +149,37 @@ export default function AdminDashboard() {
     }
   }
 
+  async function handleResetStats(type: 'visitors' | 'chat' | 'votes' | 'ratings') {
+    const confirmMsg = `Are you sure you want to reset all ${
+      type === 'visitors' 
+        ? 'website visitor counts' 
+        : type === 'chat' 
+          ? 'project chat visitor counts' 
+          : type === 'votes' 
+            ? 'votes cast' 
+            : 'project ratings'
+    } to 0? This cannot be undone.`
+    
+    if (!window.confirm(confirmMsg)) return
+
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resetType: type }),
+      })
+      if (res.ok) {
+        toast.success('Stats reset successfully!')
+        loadProjects()
+        loadSettings()
+      } else {
+        toast.error('Failed to reset stats')
+      }
+    } catch {
+      toast.error('Network error')
+    }
+  }
+
   async function logout() {
     document.cookie = 'admin_session=; Max-Age=0; path=/'
     router.push('/dev-tools-9x')
@@ -186,15 +217,24 @@ export default function AdminDashboard() {
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
           {[
-            { label: 'Website Visitors', value: settings.websiteVisitorCount || 0, icon: '🌐', color: 'blue' },
-            { label: 'Project Chat Visitors', value: totalVisitors, icon: '💬', color: 'emerald' },
+            { label: 'Website Visitors', value: settings.websiteVisitorCount || 0, icon: '🌐', color: 'blue', resetType: 'visitors' as const },
+            { label: 'Project Chat Visitors', value: totalVisitors, icon: '💬', color: 'emerald', resetType: 'chat' as const },
             { label: 'Projects', value: projects.length, icon: '📋', color: 'indigo' },
-            { label: 'Votes', value: totalVotes, icon: '🗳️', color: 'purple' },
-            { label: 'Avg Rating', value: avgRating, icon: '⭐', color: 'amber' },
+            { label: 'Votes', value: totalVotes, icon: '🗳️', color: 'purple', resetType: 'votes' as const },
+            { label: 'Avg Rating', value: avgRating, icon: '⭐', color: 'amber', resetType: 'ratings' as const },
           ].map((s) => (
-            <div key={s.label} className="bg-white dark:bg-slate-800 rounded-xl p-3 sm:p-4 border border-slate-100 dark:border-slate-700 shadow-sm">
+            <div key={s.label} className="bg-white dark:bg-slate-800 rounded-xl p-3 sm:p-4 border border-slate-100 dark:border-slate-700 shadow-sm relative group">
               <p className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{s.value}</p>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{s.icon} {s.label}</p>
+              {s.resetType && (
+                <button
+                  onClick={() => handleResetStats(s.resetType)}
+                  className="absolute top-2 right-2 px-1.5 py-0.5 text-[10px] text-red-500 hover:text-red-700 dark:hover:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/80 rounded transition-all opacity-0 group-hover:opacity-100 focus:opacity-100 font-semibold"
+                  title={`Reset ${s.label}`}
+                >
+                  🔄 Reset
+                </button>
+              )}
             </div>
           ))}
         </div>

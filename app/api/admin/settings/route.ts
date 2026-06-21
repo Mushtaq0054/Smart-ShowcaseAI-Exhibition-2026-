@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getAdminSettings, updateAdminSettings } from '@/lib/firebase'
+import { getAdminSettings, updateAdminSettings, getAllProjects, updateProject, resetAllVotes } from '@/lib/firebase'
 import { isAdminAuthenticatedFromRequest } from '@/lib/auth'
 import bcrypt from 'bcryptjs'
 
@@ -36,6 +36,29 @@ export async function PUT(request: NextRequest) {
 
   try {
     const body = await request.json()
+
+    // Handle statistics reset requests
+    if (body.resetType) {
+      if (body.resetType === 'visitors') {
+        await updateAdminSettings({ websiteVisitorCount: 0 })
+        return NextResponse.json({ success: true, message: 'Website visitor count reset' })
+      }
+      if (body.resetType === 'chat') {
+        const projects = await getAllProjects()
+        await Promise.all(projects.map(p => updateProject(p.id, { visitorCount: 0 })))
+        return NextResponse.json({ success: true, message: 'Project chat visitor counts reset' })
+      }
+      if (body.resetType === 'votes') {
+        await resetAllVotes()
+        return NextResponse.json({ success: true, message: 'All votes reset' })
+      }
+      if (body.resetType === 'ratings') {
+        const projects = await getAllProjects()
+        await Promise.all(projects.map(p => updateProject(p.id, { averageRating: 0, totalRatings: 0 })))
+        return NextResponse.json({ success: true, message: 'All project ratings reset' })
+      }
+      return NextResponse.json({ error: 'Invalid reset type' }, { status: 400 })
+    }
 
     // If changing password
     if (body.newPassword) {

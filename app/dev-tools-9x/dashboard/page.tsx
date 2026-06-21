@@ -1151,7 +1151,10 @@ function GrandOpeningPanel({ loadProjects, loadSettings }: GrandOpeningPanelProp
               <span className="inline-block text-[10px] font-bold text-green-450 tracking-widest uppercase bg-green-500/10 px-4 py-1.5 rounded-full border border-green-500/30 shadow-[0_0_15px_rgba(34,197,94,0.2)]">
                 ✨ Exhibition Activated ✨
               </span>
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300 tracking-wide font-sans leading-relaxed drop-shadow-md">
+              <h1 
+                translate="no"
+                className="notranslate text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-300 to-amber-300 tracking-wide font-sans leading-relaxed drop-shadow-md"
+              >
                 {typedText}
               </h1>
 

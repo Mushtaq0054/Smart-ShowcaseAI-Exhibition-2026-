@@ -68,8 +68,8 @@ export default function Header({ lang, onLangChange, settings }: Props) {
                       : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white'
                   } ${l === 'ur' ? 'font-urdu' : ''}`}
                 >
-                  <span className="text-xs sm:text-sm">{emoji}</span>
-                  <span className={l === 'roman' ? 'hidden xs:inline' : 'inline'}>{label}</span>
+                  <span className="hidden sm:inline text-xs sm:text-sm">{emoji}</span>
+                  <span className="inline">{label}</span>
                 </button>
               )
             })}

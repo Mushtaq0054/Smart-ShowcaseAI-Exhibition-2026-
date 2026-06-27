@@ -28,8 +28,14 @@ export default function FeaturedBanner({ project, lang }: Props) {
           {project.title}
         </h2>
 
-        {/* Team */}
+        {/* Supervisor & Team */}
         <p className="text-blue-200 text-sm mb-3">
+          {project.supervisor && (
+            <>
+              🎓 {lang === 'ur' ? `سپروائزر: ${project.supervisor}` : `Supervisor: ${project.supervisor}`}
+              <span className="mx-2">•</span>
+            </>
+          )}
           👥 {project.teamMembers.map((m) => m.name).join(' • ')}
         </p>
 

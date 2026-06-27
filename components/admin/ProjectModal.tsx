@@ -15,7 +15,7 @@ interface Props {
 const EMPTY: Omit<Project, 'id' | 'createdAt' | 'visitorCount' | 'averageRating' | 'totalRatings' | 'voteCount' | 'isFeatured'> = {
   title: '', shortDescription: '', fullDescription: '', teamMembers: [{ name: '', role: '' }],
   category: 'SE', technologies: [], problemStatement: '', solution: '', features: '',
-  futurePlans: '', demoLink: '', imageUrl: '', hidden: false
+  futurePlans: '', demoLink: '', imageUrl: '', hidden: false, supervisor: ''
 }
 
 export default function AdminProjectModal({ project, onClose, onSaved, categories = [], onSettingsUpdated }: Props) {
@@ -31,7 +31,7 @@ export default function AdminProjectModal({ project, onClose, onSaved, categorie
     teamMembers: project.teamMembers, category: project.category, technologies: project.technologies,
     problemStatement: project.problemStatement, solution: project.solution, features: project.features,
     futurePlans: project.futurePlans, demoLink: project.demoLink, imageUrl: project.imageUrl,
-    hidden: project.hidden || false
+    hidden: project.hidden || false, supervisor: project.supervisor || ''
   } : { ...EMPTY, category: allCats[0]?.id || 'SE' })
 
   const [techInput, setTechInput] = useState(project ? project.technologies.join(', ') : '')
@@ -205,6 +205,18 @@ export default function AdminProjectModal({ project, onClose, onSaved, categorie
             <label htmlFor="project-hidden-checkbox" className="text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
               Hide this project from visitors (پراجیکٹ چھپائیں)
             </label>
+          </div>
+
+          {/* Supervisor */}
+          <div>
+            <label className={labelClass}>Supervisor (سپروائزر)</label>
+            <input 
+              type="text" 
+              value={form.supervisor || ''} 
+              onChange={(e) => setForm({ ...form, supervisor: e.target.value })} 
+              className={inputClass} 
+              placeholder="e.g. Dr. John Doe / Prof. Ali Khan" 
+            />
           </div>
 
           {/* Team Members */}

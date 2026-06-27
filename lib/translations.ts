@@ -36,6 +36,7 @@ export const translations: Record<Language, TranslationKey> = {
     votingResults: 'Voting Results',
     thankYouVote: 'Thank you for voting!',
     teamMembers: 'Team Members:',
+    supervisor: 'Supervisor:',
   },
   ur: {
     searchPlaceholder: 'پروجیکٹ تلاش کریں...',
@@ -72,6 +73,7 @@ export const translations: Record<Language, TranslationKey> = {
     votingResults: 'ووٹنگ نتائج',
     thankYouVote: 'ووٹ دینے کا شکریہ!',
     teamMembers: 'ٹیم ممبرز:',
+    supervisor: 'سپروائزر:',
   },
   roman: {
     searchPlaceholder: 'Projects search karein naam, team ya category se...',
@@ -108,6 +110,7 @@ export const translations: Record<Language, TranslationKey> = {
     votingResults: 'Voting Results',
     thankYouVote: 'Vote dene ka shukriya!',
     teamMembers: 'Team Members:',
+    supervisor: 'Supervisor:',
   },
 }
 

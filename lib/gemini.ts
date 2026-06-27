@@ -14,6 +14,7 @@ export function buildSystemPrompt(project: Project, language: 'en' | 'ur' | 'rom
 PROJECT NAME: ${project.title}
 SHORT DESCRIPTION: ${project.shortDescription}
 FULL DESCRIPTION: ${project.fullDescription}
+SUPERVISOR: ${project.supervisor || 'Not specified'}
 TEAM MEMBERS: ${teamList}
 DEPARTMENT: ${project.category}
 TECHNOLOGIES USED: ${project.technologies.join(', ')}

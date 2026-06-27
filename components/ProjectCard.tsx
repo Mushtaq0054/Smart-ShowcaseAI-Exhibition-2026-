@@ -76,6 +76,23 @@ export default function ProjectCard({ project, lang, t, onAskClick }: Props) {
           {project.shortDescription}
         </p>
 
+        {/* Supervisor */}
+        {project.supervisor && (
+          <div className="mb-2.5">
+            <span className={`block text-xs font-semibold text-slate-400 dark:text-slate-500 mb-1 ${isUrdu ? 'text-right font-urdu' : 'text-left'}`}>
+              🎓 {t.supervisor}
+            </span>
+            <div className={`flex flex-wrap ${isUrdu ? 'flex-row-reverse justify-start' : 'justify-start'}`}>
+              <span
+                className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50/50 dark:bg-blue-950/20 rounded-full text-xs font-medium text-blue-600 dark:text-blue-400 border border-blue-100/50 dark:border-blue-900/30"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0 animate-pulse" />
+                {project.supervisor}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Team members */}
         <div className="mb-4">
           <span className={`block text-xs font-semibold text-slate-400 dark:text-slate-500 mb-1.5 ${isUrdu ? 'text-right font-urdu' : 'text-left'}`}>

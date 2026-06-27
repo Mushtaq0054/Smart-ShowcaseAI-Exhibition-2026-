@@ -111,6 +111,7 @@ export default function Home() {
           (p) =>
             p.title.toLowerCase().includes(lower) ||
             p.shortDescription.toLowerCase().includes(lower) ||
+            p.supervisor?.toLowerCase().includes(lower) ||
             p.teamMembers.some((m) => m.name.toLowerCase().includes(lower)) ||
             p.category.toLowerCase().includes(lower)
         )

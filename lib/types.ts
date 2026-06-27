@@ -25,6 +25,7 @@ export interface Project {
   isFeatured: boolean
   order?: number
   hidden?: boolean
+  supervisor?: string
 }
 
 export interface ApiKey {
@@ -136,4 +137,5 @@ export interface TranslationKey {
   votingResults: string
   thankYouVote: string
   teamMembers: string
+  supervisor: string
 }

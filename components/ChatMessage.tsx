@@ -30,6 +30,41 @@ function formatTime(ts: number) {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
 
+function findBestFemaleVoice(voices: SpeechSynthesisVoice[], targetLang: Language): SpeechSynthesisVoice | null {
+  const langVoices = voices.filter(v => {
+    const l = v.lang.toLowerCase()
+    if (targetLang === 'ur' || targetLang === 'roman') {
+      return l.startsWith('ur') || l.startsWith('hi')
+    } else {
+      return l.startsWith('en')
+    }
+  })
+
+  if (langVoices.length === 0) return null
+
+  // Prioritize female voice keywords in order of preference
+  const femaleKeywords = [
+    'female', 'zira', 'hazel', 'kalpana', 'neerja', 'samantha', 'tessa', 
+    'victoria', 'karen', 'moira', 'google', 'microsoft'
+  ]
+
+  const sorted = [...langVoices].sort((a, b) => {
+    const nameA = a.name.toLowerCase()
+    const nameB = b.name.toLowerCase()
+    
+    const scoreA = femaleKeywords.findIndex(kw => nameA.includes(kw))
+    const scoreB = femaleKeywords.findIndex(kw => nameB.includes(kw))
+    
+    if (scoreA !== -1 && scoreB === -1) return -1
+    if (scoreA === -1 && scoreB !== -1) return 1
+    if (scoreA !== -1 && scoreB !== -1) return scoreA - scoreB
+    
+    return 0
+  })
+
+  return sorted[0]
+}
+
 export default function ChatMessageBubble({ message, lang }: Props) {
   const isUser = message.role === 'user'
   const isUrdu = lang === 'ur'
@@ -58,43 +93,39 @@ export default function ChatMessageBubble({ message, lang }: Props) {
 
       window.speechSynthesis.cancel() // Stop any previous speech
 
-      const cleanText = message.content
-        .replace(/\*\*/g, '')
-        .replace(/[-\s]+/g, ' ')
-        .trim()
+      // Tiny safety delay to prevent Chromium SpeechSynthesis from locking up
+      setTimeout(() => {
+        // Clean markdown, parentheses and brackets (replacing brackets with commas introduces natural audio pauses)
+        const cleanText = message.content
+          .replace(/\*\*/g, '')
+          .replace(/\*/g, '')
+          .replace(/[\(\)\[\]]/g, ', ') 
+          .replace(/\//g, ' or ') 
+          .replace(/[-\s]+/g, ' ')
+          .trim()
 
-      const utterance = new SpeechSynthesisUtterance(cleanText)
-      const voices = window.speechSynthesis.getVoices()
+        const utterance = new SpeechSynthesisUtterance(cleanText)
+        const voices = window.speechSynthesis.getVoices()
+        
+        const femaleVoice = findBestFemaleVoice(voices, lang)
+        if (femaleVoice) {
+          utterance.voice = femaleVoice
+        }
 
-      if (lang === 'ur') {
-        const urduVoice = voices.find(v => v.lang.startsWith('ur-')) || 
-                          voices.find(v => v.lang === 'ur') || 
-                          voices.find(v => v.lang.startsWith('hi-')) || 
-                          voices.find(v => v.lang === 'hi')
-        if (urduVoice) utterance.voice = urduVoice
-        utterance.rate = 0.9
-      } else if (lang === 'roman') {
-        // For Roman Urdu, use Hindi or Urdu voice so it pronounces words using Urdu/Hindi phonetic rules!
-        const urduVoice = voices.find(v => v.lang.startsWith('ur-')) || 
-                          voices.find(v => v.lang === 'ur') || 
-                          voices.find(v => v.lang.startsWith('hi-')) || 
-                          voices.find(v => v.lang === 'hi')
-        if (urduVoice) utterance.voice = urduVoice
-        utterance.rate = 0.95
-      } else {
-        const englishVoice = voices.find(v => v.lang.startsWith('en-US')) || 
-                             voices.find(v => v.lang.startsWith('en-GB')) || 
-                             voices.find(v => v.lang.startsWith('en-')) || 
-                             voices.find(v => v.lang === 'en')
-        if (englishVoice) utterance.voice = englishVoice
-        utterance.rate = 1.0
-      }
+        if (lang === 'ur') {
+          utterance.rate = 0.85 // Slower pace for crystal-clear Urdu pronunciation
+        } else if (lang === 'roman') {
+          utterance.rate = 0.90
+        } else {
+          utterance.rate = 0.95
+        }
 
-      utterance.onstart = () => setIsPlaying(true)
-      utterance.onend = () => setIsPlaying(false)
-      utterance.onerror = () => setIsPlaying(false)
+        utterance.onstart = () => setIsPlaying(true)
+        utterance.onend = () => setIsPlaying(false)
+        utterance.onerror = () => setIsPlaying(false)
 
-      window.speechSynthesis.speak(utterance)
+        window.speechSynthesis.speak(utterance)
+      }, 60)
     } catch (e) {
       console.error(e)
     }
